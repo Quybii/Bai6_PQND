@@ -41,6 +41,7 @@ public class SecurityConfig {
 
             .requestMatchers("/products/add").hasRole("ADMIN")
             .requestMatchers("/products/edit/**").hasRole("ADMIN")
+            .requestMatchers("/products/save/**").hasRole("ADMIN")
             .requestMatchers("/products/delete/**").hasRole("ADMIN")
 
             .requestMatchers("/products").hasAnyRole("USER","ADMIN")
