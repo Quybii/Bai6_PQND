@@ -48,6 +48,7 @@
         .price-tag {
             font-weight: 800;
             background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -92,6 +93,21 @@
             background: #ef4444;
             color: white;
         }
+        .filters-bar {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 1rem;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+        .filters-bar .form-control,
+        .filters-bar .form-select {
+            border-radius: 10px;
+            min-height: 42px;
+        }
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
     </style>
 </head>
 <body>
@@ -107,6 +123,36 @@
             </svg>
             Thêm sản phẩm
         </a>
+    </div>
+
+    <div class="filters-bar mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-lg-4">
+                <form class="d-flex gap-2" th:action="@{/products/search}" method="get">
+                    <input class="form-control" type="search" placeholder="Tim theo ten san pham" aria-label="Search" name="key">
+                    <button class="btn btn-outline-success rounded-pill px-3" type="submit">Search</button>
+                </form>
+            </div>
+            <div class="col-12 col-lg-8">
+                <form class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 justify-content-md-end" th:action="@{/products}" method="get">
+                    <input type="hidden" name="page" value="0">
+                    <select class="form-select" name="categoryId" style="min-width: 220px;">
+                        <option value="" th:selected="${selectedCategoryId == null}">Tat ca danh muc</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"
+                                th:selected="${selectedCategoryId != null and selectedCategoryId == category.id}">
+                        </option>
+                    </select>
+                    <select class="form-select" name="sort" style="min-width: 200px;">
+                        <option value="asc" th:selected="${sort == 'asc'}">Gia tang dan</option>
+                        <option value="desc" th:selected="${sort == 'desc'}">Gia giam dan</option>
+                    </select>
+                    <button class="btn btn-outline-primary rounded-pill px-4" type="submit">Loc</button>
+                    <a th:href="@{/cart}" class="btn btn-success rounded-pill px-4">Xem gio</a>
+                </form>
+            </div>
+        </div>
     </div>
 
     <div class="card glass-card shadow-lg border-0">
@@ -156,6 +202,9 @@
                                        onclick="return confirm('Xác nhận xóa sản phẩm này khỏi hệ thống?')">
                                         Xóa
                                     </a>
+                                    <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Thêm giỏ</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -167,6 +216,22 @@
                         </tr>
                     </tbody>
                 </table>
+                
+                <div class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                     th:if="${totalPages != null and totalPages > 0}">
+                    <div>
+                        Trang <span th:text="${currentPage + 1}"></span> /
+                        <span th:text="${totalPages}"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           th:if="${currentPage > 0}"
+                           th:href="@{/products(page=${currentPage - 1}, sort=${sort}, categoryId=${selectedCategoryId})}">Previous</a>
+                        <a class="btn btn-sm btn-outline-secondary"
+                           th:if="${currentPage + 1 < totalPages}"
+                           th:href="@{/products(page=${currentPage + 1}, sort=${sort}, categoryId=${selectedCategoryId})}">Next</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

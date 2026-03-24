@@ -6,15 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.model.Product;
-import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.ProductRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 @Service
 public class ProductService {
     @Autowired
     private ProductRepository productRepository;
-    @Autowired
-    private CategoryRepository categoryRepository;
 
     public List<Product> getAllProducts() {
         return productRepository.findAll();
@@ -27,5 +26,18 @@ public class ProductService {
     }
     public void deleteProduct(int id) {
         productRepository.deleteById(id);
+    }
+    public List<Product> GetSearchProducts(String key) {
+        return productRepository.findByNameContainingIgnoreCase(key);
+    }
+    public Page<Product> getProductsByPage(int page, int pageSize, String sortDir, Integer categoryId) {
+        Sort sort = "desc".equalsIgnoreCase(sortDir)
+                ? Sort.by("price").descending()
+                : Sort.by("price").ascending();
+        PageRequest pageable = PageRequest.of(page, pageSize, sort);
+        if (categoryId != null && categoryId > 0) {
+            return productRepository.findByCategoryId(categoryId, pageable);
+        }
+        return productRepository.findAll(pageable);
     }
 }

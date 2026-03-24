@@ -43,6 +43,7 @@
             font-weight: 800;
             font-size: 1.4rem;
             background: var(--primary-gradient);
+            background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -1px;
@@ -166,7 +167,7 @@
                     <a class="nav-link px-3 active" th:href="@{/products}">Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link px-3" th:href="@{/products/create}">Quản lý Kho</a>
+                    <a class="nav-link px-3" th:href="@{/cart}">Gio hang</a>
                 </li>
                 <li class="nav-item ms-lg-3">
                     <a class="btn btn-primary btn-sm text-white" th:href="@{/products/add}">+ Thêm nhanh</a>
